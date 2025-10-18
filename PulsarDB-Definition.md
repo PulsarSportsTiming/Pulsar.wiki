@@ -11,19 +11,19 @@
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| disp_order | INTEGER | yes | no | no |  |  |  |
-| name | TEXT | no | no | no |  |  |  |
-| finish | INTEGER | no | no | yes |  |  | references finish_lines(id) |
-| run_timeout | INTEGER | yes | no | no |  |  |  |
-| bump_et | TEXT | yes | no | no |  |  |  |
-| tree | INTEGER | no | no | yes |  |  | references tree_types(id) |
-| elim_mode | INTEGER | no | no | no |  |  |  |
-| split_tree | INTEGER | no | no | no |  |  |  |
-| stagger_tree | INTEGER | no | no | no |  |  |  |
-| start_mode | INTEGER | no | no | no |  |  |  |
-| stage_freeze | INTEGER | no | no | no |  |  |  |
-| ds_foul | INTEGER | no | no | no |  |  |  |
+| id | INTEGER | no | yes | no |  | Unique ID of the category |  |
+| disp_order | INTEGER | yes | no | no |  | Order the category appears in lists/drop-downs |  |
+| name | TEXT | no | no | no |  | Category name |  |
+| finish | INTEGER | no | no | yes |  | Default Finish Line | references finish_lines(id) |
+| run_timeout | INTEGER | yes | no | no |  | Value in seconds of when a run is completed if no finish line time is recorded |  |
+| bump_et | TEXT | yes | no | no |  | Bump spot for heads up qualifying |  |
+| tree | INTEGER | no | no | yes |  | Default starting light sequence | references tree_types(id) |
+| elim_mode | INTEGER | no | no | no |  | Method of elimination | 0=No Breakout <br>1=Breakout <br>2=Breakout unless same class |
+| split_tree | INTEGER | no | no | no |  | Allows different tree types in each lane | 0=Not Allowed <br>1=Allowed |
+| stagger_tree | INTEGER | no | no | no |  | Staggered tree in qualifying/practice. Eliminations always have staggered trees | 0=Disabled <br>1=Enabled |
+| start_mode | INTEGER | no | no | no |  | Method of starting runs | 0=Remote, console backup <br>1=Remote or console <br>2=Console only <br>3=Auto Start |
+| stage_freeze | INTEGER | no | no | no |  | Stage Freeze function enable (rollback prevention) | 0=Disabled <br>1=Enabled |
+| ds_foul | INTEGER | no | no | no |  | Deep Stage Foul enable | 0=Disabled <br>1=Enabled |
 | sb_elim_speed | INTEGER | no | no | no |  |  |  |
 | sb_units | INTEGER | yes | no | no |  |  |  |
 | worst_foul | INTEGER | no | no | no |  |  |  |
