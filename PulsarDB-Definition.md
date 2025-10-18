@@ -1,11 +1,5 @@
 <details>
-<summary><strong>Table: categories</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: categories</strong> — Contains all available race categories and their default behaviour</summary>
 
 **Columns**
 
@@ -78,23 +72,17 @@ CREATE TABLE "categories" (
 </details>
 
 <details>
-<summary><strong>Table: class_indexes</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: class_indexes</strong> — Contains all default class indexes</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---|---|---|---|
-| category_id | INTEGER | no | no | yes |  |  | references categories(id) |
-| class_id | INTEGER | no | yes* | yes |  |  | part of composite PK; references classes(id) |
-| finish | INTEGER | no | yes* | yes |  |  | part of composite PK; references finish_lines(id) |
-| min_index | TEXT | yes | no | no |  |  |  |
-| max_index | TEXT | yes | no | no |  |  |  |
+| category_id | INTEGER | no | no | yes |  | Parent category ID number | references categories(id) |
+| class_id | INTEGER | no | yes* | yes |  | Parent class ID number | part of composite PK; references classes(id) |
+| finish | INTEGER | no | yes* | yes |  | Finish line ID that the index relates to | part of composite PK; references finish_lines(id) |
+| min_index | TEXT | yes | no | no |  | Minimum allowable index/dial-in | Text written as numeric (00.00) |
+| max_index | TEXT | yes | no | no |  | Maximum allowable index/dial-in | Text written as numeric (00.00) |
 
 **Notes / Business rules**
 - PRIMARY KEY(class_id, finish, category_id)
@@ -117,21 +105,15 @@ CREATE TABLE "class_indexes" (
 </details>
 
 <details>
-<summary><strong>Table: classes</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: classes</strong> — List of all classes by category</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| category | INTEGER | no | no | yes |  |  | references categories(id) |
-| name | TEXT | no | no | no |  |  |  |
+| id | INTEGER | no | yes | no |  | Class ID number |  |
+| category | INTEGER | no | no | yes |  | Parent category | references categories(id) |
+| name | TEXT | no | no | no |  | Class prefix |  |
 
 **CREATE statement**
 ```sql
@@ -147,7 +129,7 @@ CREATE TABLE "classes" (
 </details>
 
 <details>
-<summary><strong>Table: devices</strong> — (add a short one-line description)</summary>
+<summary><strong>Table: devices</strong> — Lists all timekeeping devices in the system</summary>
 
 **Metadata**
 - Owner:
@@ -159,17 +141,16 @@ CREATE TABLE "classes" (
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| manufacturer | TEXT | yes | no | no |  |  |  |
-| model | TEXT | yes | no | no |  |  |  |
-| serialnum | TEXT | yes | no | no |  |  |  |
-| ip4address | TEXT | yes | no | no |  |  |  |
-| macaddress | TEXT | yes | no | no |  |  |  |
-| connected | INTEGER | no | no | no |  |  |  |
-| io_ports | INTEGER | no | no | no |  |  |  |
-| input_ports | INTEGER | no | no | no |  |  |  |
-| output_ports | INTEGER | no | no | no |  |  |  |
-| cert_expiry | TEXT | yes | no | no |  |  |  |
+| id | INTEGER | no | yes | no |  | Unique device ID number |  |
+| manufacturer | TEXT | yes | no | no |  | Device manufacturer |  |
+| model | TEXT | yes | no | no |  | Device model name |  |
+| serialnum | TEXT | yes | no | no |  | Device serial number |  |
+| ip4address | TEXT | yes | no | no |  | Device IPv4 address | Text as IP address (x.x.x.x) |
+| macaddress | TEXT | yes | no | no |  | Device MAC address | Text as MAC address |
+| io_ports | INTEGER | no | no | no |  | Number of physical input/output ports |  |
+| input_ports | INTEGER | no | no | no |  | Number of dedicated timing inputs |  |
+| output_ports | INTEGER | no | no | no |  | Number of output only ports |  |
+| cert_expiry | TEXT | yes | no | no |  | Test certificate expiry date | Text as date (YYYY-MM-DD) |
 
 **CREATE statement**
 ```sql
@@ -192,22 +173,16 @@ CREATE TABLE `devices` (
 </details>
 
 <details>
-<summary><strong>Table: event_log</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: event_log</strong> — Stores raw timestamps from the timekeeping devices</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| timestamp | TEXT | no | no | no |  |  |  |
-| state | INTEGER | no | no | no |  |  |  |
-| io_id | INTEGER | no | no | yes |  |  | references io(id) |
+| id | INTEGER | no | yes | no |  | Unique event ID |  |
+| timestamp | TEXT | no | no | no |  | Recorded timestamp in UTC | Text as datetime (YYYY-MM-DDTHH:MM:SS.nnnnnnnnnZ)  |
+| state | INTEGER | no | no | no |  | Rising or falling state change | 0=Falling <br>1=Rising |
+| io_id | INTEGER | no | no | yes |  | Individual IO ID number | references io(id) |
 
 **CREATE statement**
 ```sql
@@ -224,21 +199,15 @@ CREATE TABLE "event_log" (
 </details>
 
 <details>
-<summary><strong>Table: finish_lines</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: finish_lines</strong> — Lists allowable finish lines and the associated timing point</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| timing_point | INTEGER | no | no | yes |  |  | references timing_points(id) |
-| description | TEXT | yes | no | no |  |  |  |
+| id | INTEGER | no | yes | no |  | Unique finish line ID |  |
+| timing_point | INTEGER | no | no | yes |  | Associated timing point | references timing_points(id) |
+| description | TEXT | yes | no | no |  | Friendly name (e.g. 1/4 Mile or 402.336m) |  |
 
 **CREATE statement**
 ```sql
