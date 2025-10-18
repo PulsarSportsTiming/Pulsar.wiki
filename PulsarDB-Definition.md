@@ -1,0 +1,716 @@
+<details>
+<summary><strong>Table: categories</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| disp_order | INTEGER | yes | no | no |  |  |  |
+| name | TEXT | no | no | no |  |  |  |
+| finish | INTEGER | no | no | yes |  |  | references finish_lines(id) |
+| run_timeout | INTEGER | yes | no | no |  |  |  |
+| bump_et | TEXT | yes | no | no |  |  |  |
+| tree | INTEGER | no | no | yes |  |  | references tree_types(id) |
+| elim_mode | INTEGER | no | no | no |  |  |  |
+| split_tree | INTEGER | no | no | no |  |  |  |
+| stagger_tree | INTEGER | no | no | no |  |  |  |
+| start_mode | INTEGER | no | no | no |  |  |  |
+| stage_freeze | INTEGER | no | no | no |  |  |  |
+| ds_foul | INTEGER | no | no | no |  |  |  |
+| sb_elim_speed | INTEGER | no | no | no |  |  |  |
+| sb_units | INTEGER | yes | no | no |  |  |  |
+| worst_foul | INTEGER | no | no | no |  |  |  |
+| foul_empty | INTEGER | no | no | no |  |  |  |
+| as_settle | TEXT | yes | no | no |  |  |  |
+| as_timeout | INTEGER | yes | no | no |  |  |  |
+| def_class | INTEGER | yes | no | yes |  |  | references classes(id) |
+| last_mode | INTEGER | yes | no | no |  |  |  |
+| last_round | INTEGER | yes | no | no |  |  |  |
+
+**Notes / Business rules**
+- UNIQUE(name)
+- PRIMARY KEY(id)
+
+**CREATE statement**
+```sql
+CREATE TABLE "categories" (
+	"id"	INTEGER NOT NULL,
+	"disp_order"	INTEGER,
+	"name"	TEXT NOT NULL,
+	"finish"	INTEGER NOT NULL,
+	"run_timeout"	INTEGER,
+	"bump_et"	TEXT,
+	"tree"	INTEGER NOT NULL,
+	"elim_mode"	INTEGER NOT NULL,
+	"split_tree"	INTEGER NOT NULL,
+	"stagger_tree"	INTEGER NOT NULL,
+	"start_mode"	INTEGER NOT NULL,
+	"stage_freeze"	INTEGER NOT NULL,
+	"ds_foul"	INTEGER NOT NULL,
+	"sb_elim_speed"	INTEGER NOT NULL,
+	"sb_units"	INTEGER,
+	"worst_foul"	INTEGER NOT NULL,
+	"foul_empty"	INTEGER NOT NULL,
+	"as_settle"	TEXT,
+	"as_timeout"	INTEGER,
+	"def_class"	INTEGER,
+	"last_mode"	INTEGER,
+	"last_round"	INTEGER,
+	PRIMARY KEY("id"),
+	UNIQUE("name"),
+	FOREIGN KEY("def_class") REFERENCES "classes"("id"),
+	FOREIGN KEY("finish") REFERENCES "finish_lines"("id"),
+	FOREIGN KEY("tree") REFERENCES "tree_types"("id")
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: class_indexes</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---|---|---|---|
+| category_id | INTEGER | no | no | yes |  |  | references categories(id) |
+| class_id | INTEGER | no | yes* | yes |  |  | part of composite PK; references classes(id) |
+| finish | INTEGER | no | yes* | yes |  |  | part of composite PK; references finish_lines(id) |
+| min_index | TEXT | yes | no | no |  |  |  |
+| max_index | TEXT | yes | no | no |  |  |  |
+
+**Notes / Business rules**
+- PRIMARY KEY(class_id, finish, category_id)
+
+**CREATE statement**
+```sql
+CREATE TABLE "class_indexes" (
+	"category_id"	INTEGER NOT NULL,
+	"class_id"	INTEGER NOT NULL,
+	"finish"	INTEGER NOT NULL,
+	"min_index"	TEXT,
+	"max_index"	TEXT,
+	PRIMARY KEY("class_id","finish","category_id"),
+	FOREIGN KEY("category_id") REFERENCES "categories"("id"),
+	FOREIGN KEY("class_id") REFERENCES "classes"("id"),
+	FOREIGN KEY("finish") REFERENCES "finish_lines"("id")
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: classes</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| category | INTEGER | no | no | yes |  |  | references categories(id) |
+| name | TEXT | no | no | no |  |  |  |
+
+**CREATE statement**
+```sql
+CREATE TABLE "classes" (
+	`id`	INTEGER NOT NULL,
+	`category`	INTEGER NOT NULL,
+	`name`	TEXT NOT NULL,
+	PRIMARY KEY(`id`),
+	FOREIGN KEY(`category`) REFERENCES `categories`(`id`)
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: devices</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| manufacturer | TEXT | yes | no | no |  |  |  |
+| model | TEXT | yes | no | no |  |  |  |
+| serialnum | TEXT | yes | no | no |  |  |  |
+| ip4address | TEXT | yes | no | no |  |  |  |
+| macaddress | TEXT | yes | no | no |  |  |  |
+| connected | INTEGER | no | no | no |  |  |  |
+| io_ports | INTEGER | no | no | no |  |  |  |
+| input_ports | INTEGER | no | no | no |  |  |  |
+| output_ports | INTEGER | no | no | no |  |  |  |
+| cert_expiry | TEXT | yes | no | no |  |  |  |
+
+**CREATE statement**
+```sql
+CREATE TABLE `devices` (
+	`id`	INTEGER NOT NULL,
+	`manufacturer`	TEXT,
+	`model`	TEXT,
+	`serialnum`	TEXT,
+	`ip4address`	TEXT,
+	`macaddress`	TEXT,
+	`connected`	INTEGER NOT NULL,
+	`io_ports`	INTEGER NOT NULL,
+	`input_ports`	INTEGER NOT NULL,
+	`output_ports`	INTEGER NOT NULL,
+	`cert_expiry`	TEXT,
+	PRIMARY KEY(`id`)
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: event_log</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| timestamp | TEXT | no | no | no |  |  |  |
+| state | INTEGER | no | no | no |  |  |  |
+| io_id | INTEGER | no | no | yes |  |  | references io(id) |
+
+**CREATE statement**
+```sql
+CREATE TABLE "event_log" (
+	`id`	INTEGER NOT NULL,
+	`timestamp`	TEXT NOT NULL,
+	`state`	INTEGER NOT NULL,
+	`io_id`	INTEGER NOT NULL,
+	PRIMARY KEY(`id`),
+	FOREIGN KEY(`io_id`) REFERENCES `io`(`id`)
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: finish_lines</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| timing_point | INTEGER | no | no | yes |  |  | references timing_points(id) |
+| description | TEXT | yes | no | no |  |  |  |
+
+**CREATE statement**
+```sql
+CREATE TABLE "finish_lines" (
+	"id"	INTEGER NOT NULL,
+	"timing_point"	INTEGER NOT NULL,
+	"description"	TEXT,
+	PRIMARY KEY("id"),
+	FOREIGN KEY("timing_point") REFERENCES "timing_points"("id")
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: io</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| device_id | INTEGER | no | no | yes |  |  | references devices(id) |
+| direction | INTEGER | no | no | no |  |  |  |
+| virtual | INTEGER | no | no | no |  |  |  |
+| timing_point | INTEGER | yes | no | yes |  |  | references timing_points(id) |
+| lane | INTEGER | yes | no | no |  |  |  |
+| state | INTEGER | no | no | no |  |  |  |
+
+**CREATE statement**
+```sql
+CREATE TABLE "io" (
+	`id`	INTEGER NOT NULL,
+	`device_id`	INTEGER NOT NULL,
+	`direction`	INTEGER NOT NULL,
+	`virtual`	INTEGER NOT NULL,
+	`timing_point`	INTEGER,
+	`lane`	INTEGER,
+	`state`	INTEGER NOT NULL,
+	FOREIGN KEY(`device_id`) REFERENCES `devices`(`id`),
+	PRIMARY KEY(`id`),
+	FOREIGN KEY(`timing_point`) REFERENCES `timing_points`(`id`)
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: pairings</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| category | INTEGER | no | no | yes |  |  | references categories(id) |
+| order | INTEGER | no | no | no |  |  |  |
+| mode | INTEGER | no | no | no |  |  |  |
+| round | INTEGER | no | no | no |  |  |  |
+
+**CREATE statement**
+```sql
+CREATE TABLE "pairings" (
+	`id`	INTEGER NOT NULL,
+	`category`	INTEGER NOT NULL,
+	`order`	INTEGER NOT NULL,
+	`mode`	INTEGER NOT NULL,
+	`round`	INTEGER NOT NULL,
+	PRIMARY KEY(`id`),
+	FOREIGN KEY(`category`) REFERENCES `categories`(`id`)
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: pairings_racers</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| pairing | INTEGER | no | no | yes |  |  | references pairings(id) |
+| lane | INTEGER | yes | no | no |  |  |  |
+| race_number | TEXT | no | no | no |  |  |  |
+
+**CREATE statement**
+```sql
+CREATE TABLE "pairings_racers" (
+	`id`	INTEGER NOT NULL,
+	`pairing`	INTEGER NOT NULL,
+	`lane`	INTEGER,
+	`race_number`	TEXT NOT NULL,
+	FOREIGN KEY(`pairing`) REFERENCES `pairings`(`id`),
+	PRIMARY KEY(`id`)
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: pairs</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| round | INTEGER | no | no | yes |  |  | references rounds(id) |
+| start_event | INTEGER | no | no | yes |  |  | references event_log(id) |
+| guard_en | INTEGER | no | no | no |  |  |  |
+| finish | INTEGER | no | no | yes |  |  | references finish_lines(id) |
+| start_mode | INTEGER | no | no | no |  |  |  |
+| stage_freeze | INTEGER | no | no | no |  |  |  |
+| ds_foul | INTEGER | no | no | no |  |  |  |
+| worst_foul | INTEGER | no | no | no |  |  |  |
+| as_settle | TEXT | yes | no | no |  |  |  |
+| as_timeout | INTEGER | yes | no | no |  |  |  |
+
+**CREATE statement**
+```sql
+CREATE TABLE "pairs" (
+	`id`	INTEGER NOT NULL,
+	`round`	INTEGER NOT NULL,
+	`start_event`	INTEGER NOT NULL,
+	`guard_en`	INTEGER NOT NULL,
+	`finish`	INTEGER NOT NULL,
+	`start_mode`	INTEGER NOT NULL,
+	`stage_freeze`	INTEGER NOT NULL,
+	`ds_foul`	INTEGER NOT NULL,
+	`worst_foul`	INTEGER NOT NULL,
+	`as_settle`	TEXT,
+	`as_timeout`	INTEGER,
+	FOREIGN KEY(`start_event`) REFERENCES `event_log`(`id`),
+	PRIMARY KEY(`id`),
+	FOREIGN KEY(`finish`) REFERENCES `finish_lines`(`id`),
+	FOREIGN KEY(`round`) REFERENCES `rounds`(`id`)
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: racers</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| category | INTEGER | no | no | yes |  |  | references categories(id) |
+| race_number | TEXT | no | no | no |  |  |  |
+| class | INTEGER | yes | no | yes |  |  | references classes(id) |
+| name | TEXT | yes | no | no |  |  |  |
+| model | TEXT | yes | no | no |  |  |  |
+| personal_index | TEXT | yes | no | no |  |  |  |
+| event_index | INTEGER | yes | no | no |  |  |  |
+| pref_tree | INTEGER | yes | no | yes |  |  | references tree_types(id) |
+
+**CREATE statement**
+```sql
+CREATE TABLE "racers" (
+	"id"	INTEGER NOT NULL,
+	"category"	INTEGER NOT NULL,
+	"race_number"	TEXT NOT NULL,
+	"class"	INTEGER,
+	"name"	TEXT,
+	"model"	TEXT,
+	"personal_index"	TEXT,
+	"event_index"	INTEGER,
+	"pref_tree"	INTEGER,
+	PRIMARY KEY("id"),
+	FOREIGN KEY("category") REFERENCES "categories"("id"),
+	FOREIGN KEY("class") REFERENCES "classes"("id"),
+	FOREIGN KEY("pref_tree") REFERENCES "tree_types"("id")
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: rounds</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| category | INTEGER | no | no | yes |  |  | references categories(id) |
+| mode | INTEGER | no | no | no |  |  |  |
+| number | INTEGER | yes | no | no |  |  |  |
+
+**CREATE statement**
+```sql
+CREATE TABLE `rounds` (
+	`id`	INTEGER NOT NULL,
+	`category`	INTEGER NOT NULL,
+	`mode`	INTEGER NOT NULL,
+	`number`	INTEGER,
+	FOREIGN KEY(`category`) REFERENCES `categories`(`id`),
+	PRIMARY KEY(`id`)
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: run_events</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| run | INTEGER | no | no | yes |  |  | references runs(id) |
+| timing_point | INTEGER | no | no | yes |  |  | references timing_points(id) |
+| event | INTEGER | no | no | yes |  |  | references event_log(id) |
+
+**CREATE statement**
+```sql
+CREATE TABLE `run_events` (
+	`id`	INTEGER NOT NULL,
+	`run`	INTEGER NOT NULL,
+	`timing_point`	INTEGER NOT NULL,
+	`event`	INTEGER NOT NULL,
+	FOREIGN KEY(`run`) REFERENCES `runs`(`id`),
+	FOREIGN KEY(`timing_point`) REFERENCES `timing_points`(`id`),
+	FOREIGN KEY(`event`) REFERENCES `event_log`(`id`),
+	PRIMARY KEY(`id`)
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: run_queue</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| queue_index | INTEGER | no | yes | no |  |  |  |
+| category | INTEGER | no | no | yes |  |  | references categories(id) |
+| mode | INTEGER | no | no | no |  |  |  |
+| round | INTEGER | yes | no | no |  |  |  |
+| finish | INTEGER | no | no | yes |  |  | references finish_lines(id) |
+
+**CREATE statement**
+```sql
+CREATE TABLE "run_queue" (
+	"queue_index"	INTEGER NOT NULL,
+	"category"	INTEGER NOT NULL,
+	"mode"	INTEGER NOT NULL,
+	"round"	INTEGER,
+	"finish"	INTEGER NOT NULL,
+	PRIMARY KEY("queue_index"),
+	FOREIGN KEY("category") REFERENCES "categories"("id"),
+	FOREIGN KEY("finish") REFERENCES "finish_lines"("id")
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: run_queue_racers</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| queue_index | INTEGER | no | yes* | no |  |  | part of composite PK |
+| lane | INTEGER | no | yes* | no |  |  | part of composite PK |
+| race_number | TEXT | yes | no | no |  |  |  |
+| handicap_index | TEXT | yes | no | no |  |  |  |
+| tree | INTEGER | no | no | no |  |  |  |
+
+**Notes / Business rules**
+- PRIMARY KEY(queue_index, lane)
+
+**CREATE statement**
+```sql
+CREATE TABLE "run_queue_racers" (
+	"queue_index"	INTEGER NOT NULL,
+	"lane"	INTEGER NOT NULL,
+	"race_number"	TEXT,
+	"handicap_index"	TEXT,
+	"tree"	INTEGER NOT NULL,
+	PRIMARY KEY("queue_index","lane")
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: runs</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| pair | INTEGER | no | no | yes |  |  | references pairs(id) |
+| lane | INTEGER | no | no | no |  |  |  |
+| race_number | INTEGER | yes | no | no |  |  |  |
+| handicap_index | INTEGER | yes | no | no |  |  |  |
+| tree | INTEGER | no | no | yes |  |  | references tree_types(id) |
+
+**CREATE statement**
+```sql
+CREATE TABLE `runs` (
+	`id`	INTEGER NOT NULL,
+	`pair`	INTEGER NOT NULL,
+	`lane`	INTEGER NOT NULL,
+	`race_number`	INTEGER,
+	`handicap_index`	INTEGER,
+	`tree`	INTEGER NOT NULL,
+	FOREIGN KEY(`pair`) REFERENCES `pairs`(`id`),
+	FOREIGN KEY(`tree`) REFERENCES `tree_types`(`id`),
+	PRIMARY KEY(`id`)
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: speed_traps</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| start_input | INTEGER | no | no | yes |  |  | references timing_points(id) |
+| stop_input | INTEGER | no | no | yes |  |  | references timing_points(id) |
+| length | TEXT | no | no | no |  |  |  |
+
+**CREATE statement**
+```sql
+CREATE TABLE "speed_traps" (
+	`id`	INTEGER NOT NULL,
+	`start_input`	INTEGER NOT NULL,
+	`stop_input`	INTEGER NOT NULL,
+	`length`	TEXT NOT NULL,
+	FOREIGN KEY(`start_input`) REFERENCES `timing_points`(`id`),
+	PRIMARY KEY(`id`),
+	FOREIGN KEY(`stop_input`) REFERENCES `timing_points`(`id`)
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: timing_points</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| distance | TEXT | no | no | no |  |  |  |
+| function | INTEGER | no | no | no |  |  |  |
+| description | TEXT | no | no | no |  |  |  |
+
+**CREATE statement**
+```sql
+CREATE TABLE "timing_points" (
+	"id"	INTEGER NOT NULL,
+	"distance"	TEXT NOT NULL,
+	"function"	INTEGER NOT NULL,
+	"description"	TEXT NOT NULL,
+	PRIMARY KEY("id")
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Table: tree_types</strong> — (add a short one-line description)</summary>
+
+**Metadata**
+- Owner:
+- Sensitivity:
+- Source:
+- Last updated: 2025-10-18
+
+**Columns**
+
+| Column | Type | Nullable | PK | FK | Default | Description | Values |
+|---|---|:---:|:---:|:---:|---|---|---|
+| id | INTEGER | no | yes | no |  |  |  |
+| name | TEXT | no | no | no |  |  |  |
+| countdown_speed | TEXT | no | no | no |  |  |  |
+| countdown_type | TEXT | no | no | no |  |  |  |
+
+**CREATE statement**
+```sql
+CREATE TABLE `tree_types` (
+	`id`	INTEGER NOT NULL,
+	`name`	TEXT NOT NULL,
+	`countdown_speed`	TEXT NOT NULL,
+	`countdown_type`	TEXT NOT NULL,
+	PRIMARY KEY(`id`)
+)
+```
+
+</details>
