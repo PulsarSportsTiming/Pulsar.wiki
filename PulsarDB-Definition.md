@@ -2,7 +2,7 @@
   <summary><strong>Database Diagram</strong></summary>
 
   <p>
-    <img src="https://raw.githubusercontent.com/OWNER/REPO/main/path/to/diagram.svg" alt="DB diagram" width="900" />
+    <img src="https://github.com/user-attachments/assets/b5171f09-babf-4bfb-93dd-958d2abf032a" alt="DB diagram" width="900" />
   </p>
 </details>
 
