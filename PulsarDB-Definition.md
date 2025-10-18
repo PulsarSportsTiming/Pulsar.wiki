@@ -22,10 +22,10 @@
 | sb_units | INTEGER | yes | no | no |  | Speed units to display on the scoreboards | 0=System default <br>1=Cycle between MPH and km/h |
 | worst_foul | INTEGER | no | no | no |  | In eliminations, award the win to the least-worst foul instead of the second foul | 0=Disabled <br>1=Enabled |
 | foul_empty | INTEGER | no | no | no |  | Display the red light in a lane if no vehicle has staged | 0=Disabled <br>1=Enabled |
-| as_settle | TEXT | yes | no | no |  | Auto Start Settle Time. Time in seconds after staging for the staging to be recognised as valid | Text written as numeric (0.0) |
-| as_stagetostart | TEXT | yes | no | no |  | Auto Start Stage to Start. Time in seconds after valid staging has been established when the start sequence begins | Text written as numeric (0.0) |
-| as_variance | TEXT | yes | no | no |  | Auto Start Variance. Maximum random time in seconds to be added to the Stage to Start time | Text written as numeric (0.00) |
-| as_timeout | INTEGER | yes | no | no |  | Auto Start Timeout. Time in seconds after the first valid stage for the second competitor to fully stage | Whole seconds |
+| as_settle | INTEGER | yes | no | no |  | Auto Start Settle Time. Time in milliseconds after staging for the staging to be recognised as valid | |
+| as_stagetostart | INTEGER | yes | no | no |  | Auto Start Stage to Start. Time in milliseconds after valid staging has been established when the start sequence begins |  |
+| as_variance | INTEGER | yes | no | no |  | Auto Start Variance. Maximum random time in milliseconds to be added to the Stage to Start time |  |
+| as_timeout | INTEGER | yes | no | no |  | Auto Start Timeout. Time in milliseconds after the first valid stage for the second competitor to fully stage |  |
 | def_class | INTEGER | yes | no | yes |  | Default class designation to competitors without an assigned class | references classes(id) |
 | last_mode | INTEGER | yes | no | no |  | Last run mode | 0=Practice <br>1=Qualifying <br>2=Eliminations <br>3=Q+E Combo (winner of each race placed on the qualifying list) |
 | last_round | INTEGER | yes | no | no |  | Last round number |  |
@@ -54,9 +54,9 @@ CREATE TABLE "categories" (
 	"sb_units"	INTEGER,
 	"worst_foul"	INTEGER NOT NULL,
 	"foul_empty"	INTEGER NOT NULL,
-	"as_settle"	TEXT,
-	"as_stagetostart"	TEXT,
-	"as_variance"	TEXT,
+	"as_settle"	INTEGER,
+	"as_stagetostart"	INTEGER,
+	"as_variance"	INTEGER,
 	"as_timeout"	INTEGER,
 	"def_class"	INTEGER,
 	"last_mode"	INTEGER,
@@ -324,11 +324,11 @@ CREATE TABLE "pairings_racers" (
 | stage_freeze | INTEGER | no | no | no |  | Stage Freeze function enable (rollback prevention) | 0=Disabled <br>1=Enabled |
 | ds_foul | INTEGER | no | no | no |  | Deep Stage Foul enable | 0=Disabled <br>1=Enabled |
 | worst_foul | INTEGER | no | no | no |  | In eliminations, award the win to the least-worst foul instead of the second foul | 0=Disabled <br>1=Enabled |
-| tree_delay | TEXT | yes | no | no |  | The random start sequence delay if a Delay type tree was used | Text as numeric (0.000) |
-as_settle | TEXT | yes | no | no |  | Auto Start Settle Time. Time in seconds after staging for the staging to be recognised as valid | Text written as numeric (0.0) |
-| as_stagetostart | TEXT | yes | no | no |  | Auto Start Stage to Start. Time in seconds after valid staging has been established when the start sequence begins | Text written as numeric (0.0) |
-| as_variance | TEXT | yes | no | no |  | Auto Start Variance. Maximum random time in seconds to be added to the Stage to Start time | Text written as numeric (0.00) |
-| as_timeout | INTEGER | yes | no | no |  | Auto Start Timeout. Time in seconds after the first valid stage for the second competitor to fully stage | Whole seconds |
+| tree_delay | INTEGER | yes | no | no |  | The random start sequence delay in milliseconds if a Delay type tree was used |  |
+as_settle | INTEGER | yes | no | no |  | Auto Start Settle Time. Time in milliseconds after staging for the staging to be recognised as valid | |
+| as_stagetostart | INTEGER | yes | no | no |  | Auto Start Stage to Start. Time in milliseconds after valid staging has been established when the start sequence begins |  |
+| as_variance | INTEGER | yes | no | no |  | Auto Start Variance. Maximum random time in milliseconds to be added to the Stage to Start time |  |
+| as_timeout | INTEGER | yes | no | no |  | Auto Start Timeout. Time in milliseconds after the first valid stage for the second competitor to fully stage | Whole seconds |
 
 **CREATE statement**
 ```sql
@@ -342,10 +342,10 @@ CREATE TABLE "pairs" (
 	"stage_freeze"	INTEGER NOT NULL,
 	"ds_foul"	INTEGER NOT NULL,
 	"worst_foul"	INTEGER NOT NULL,
-	"tree_delay"	TEXT,
-	"as_settle"	TEXT,
-	"as_stagetostart"	TEXT,
-	"as_variance"	TEXT,
+	"tree_delay"	INTEGER,
+	"as_settle"	INTEGER,
+	"as_stagetostart"	INTEGER,
+	"as_variance"	INTEGER,
 	"as_timeout"	INTEGER,
 	PRIMARY KEY("id"),
 	FOREIGN KEY("finish") REFERENCES "finish_lines"("id"),
@@ -370,7 +370,7 @@ CREATE TABLE "pairs" (
 | name | TEXT | yes | no | no |  | Racer's name |  |
 | model | TEXT | yes | no | no |  | Vehicle model |  |
 | personal_index | TEXT | yes | no | no |  | Personal index for CIC purposes | Text as numeric (00.00) |
-| event_index | INTEGER | yes | no | no |  | Event index for CIC purposes | Text as numeric (00.00) |
+| event_index | TEXT | yes | no | no |  | Event index for CIC purposes | Text as numeric (00.00) |
 | pref_tree | INTEGER | yes | no | yes |  | Preferred start sequence type | references tree_types(id) |
 
 **CREATE statement**
@@ -383,7 +383,7 @@ CREATE TABLE "racers" (
 	"name"	TEXT,
 	"model"	TEXT,
 	"personal_index"	TEXT,
-	"event_index"	INTEGER,
+	"event_index"	TEXT,
 	"pref_tree"	INTEGER,
 	PRIMARY KEY("id"),
 	FOREIGN KEY("category") REFERENCES "categories"("id"),
@@ -456,7 +456,7 @@ CREATE TABLE `run_events` (
 | pair | INTEGER | no | no | yes |  | Parent pair ID | references pairs(id) |
 | lane | INTEGER | no | no | no |  | Lane number | 0=Left <br>1=Right |
 | racer_id | TEXT | no | no | no |  | Racer ID number | references racers(id) |
-| handicap_index | INTEGER | yes | no | no |  | Individual un index/dial-in | Text as numeric (00.00) |
+| handicap_index | TEXT | yes | no | no |  | Individual un index/dial-in | Text as numeric (00.00) |
 | tree | INTEGER | no | no | yes |  | Individual tree sequence | references tree_types(id) |
 
 **CREATE statement**
@@ -466,7 +466,7 @@ CREATE TABLE "runs" (
 	"pair"	INTEGER NOT NULL,
 	"lane"	INTEGER NOT NULL,
 	"racer_id"	INTEGER,
-	"handicap_index"	INTEGER,
+	"handicap_index"	TEXT,
 	"tree"	INTEGER NOT NULL,
 	PRIMARY KEY("id"),
 	FOREIGN KEY("pair") REFERENCES "pairs"("id"),
@@ -478,7 +478,7 @@ CREATE TABLE "runs" (
 </details>
 
 <details>
-<summary><strong>Table: speed_traps</strong> — (add a short one-line description)</summary>
+<summary><strong>Table: speed_traps</strong> — Defines the system's speed traps, referenced to two timing points</summary>
 
 **Metadata**
 - Owner:
@@ -490,10 +490,10 @@ CREATE TABLE "runs" (
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| start_input | INTEGER | no | no | yes |  |  | references timing_points(id) |
-| stop_input | INTEGER | no | no | yes |  |  | references timing_points(id) |
-| length | TEXT | no | no | no |  |  |  |
+| id | INTEGER | no | yes | no |  | Unique speed trap ID |  |
+| start_input | INTEGER | no | no | yes |  | Timing point ID of the start of the speed trap | references timing_points(id) |
+| stop_input | INTEGER | no | no | yes |  | Timing point ID of the start of the speed trap | references timing_points(id) |
+| name | TEXT | no | no | no |  | Speed trap friendly name (e.g. 330' Speed, 100.584m km/h) |  |
 
 **CREATE statement**
 ```sql
@@ -501,7 +501,7 @@ CREATE TABLE "speed_traps" (
 	`id`	INTEGER NOT NULL,
 	`start_input`	INTEGER NOT NULL,
 	`stop_input`	INTEGER NOT NULL,
-	`length`	TEXT NOT NULL,
+	`name`	TEXT NOT NULL,
 	FOREIGN KEY(`start_input`) REFERENCES `timing_points`(`id`),
 	PRIMARY KEY(`id`),
 	FOREIGN KEY(`stop_input`) REFERENCES `timing_points`(`id`)
@@ -511,22 +511,16 @@ CREATE TABLE "speed_traps" (
 </details>
 
 <details>
-<summary><strong>Table: timing_points</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: timing_points</strong> — Defines timing points (for both lanes)</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| distance | TEXT | no | no | no |  |  |  |
-| function | INTEGER | no | no | no |  |  |  |
-| description | TEXT | no | no | no |  |  |  |
+| id | INTEGER | no | yes | no |  | Unique timing point ID |  |
+| distance | TEXT | no | no | no |  | Distance of the timing point in metres, measured from the course start | Text as numeric (000.000) |
+| function | INTEGER | no | no | no |  | Specialist function of the timing point | 0=Incremental (general timing) <br>1=Start signal <br>2=Pre-Stage <br>3=Stage <br>4=Stage Freeze <br>5=Guard |
+| name | TEXT | no | no | no |  | Timing point friendly name (e.g. 18m, 594') |  |
 
 **CREATE statement**
 ```sql
@@ -534,7 +528,7 @@ CREATE TABLE "timing_points" (
 	"id"	INTEGER NOT NULL,
 	"distance"	TEXT NOT NULL,
 	"function"	INTEGER NOT NULL,
-	"description"	TEXT NOT NULL,
+	"name"	TEXT NOT NULL,
 	PRIMARY KEY("id")
 )
 ```
@@ -542,30 +536,24 @@ CREATE TABLE "timing_points" (
 </details>
 
 <details>
-<summary><strong>Table: tree_types</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: tree_types</strong> — Defines startling light sequences</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| name | TEXT | no | no | no |  |  |  |
-| countdown_speed | TEXT | no | no | no |  |  |  |
-| countdown_type | TEXT | no | no | no |  |  |  |
+| id | INTEGER | no | yes | no |  | Unique tree type ID |  |
+| name | TEXT | no | no | no |  | Tree type friendly name (e.g. .4 Pro) |  |
+| countdown_speed | INTEGER | no | no | no |  | Time in milliseconds between each phase of the sequence | Text as numeric (0.0) |
+| countdown_type | INTEGER | no | no | no |  | Sequence type | 0=All ambers, green <br>1=Individual ambers, green <br>2=Delay (Individual ambers, first ambers delayed between 0.05 and 0.15 seconds) <br>3=Cross-over (Individual ambers, first amber to illuminate appears on both sides of the tree <br>Instant green |
 
 **CREATE statement**
 ```sql
 CREATE TABLE `tree_types` (
 	`id`	INTEGER NOT NULL,
 	`name`	TEXT NOT NULL,
-	`countdown_speed`	TEXT NOT NULL,
-	`countdown_type`	TEXT NOT NULL,
+	`countdown_speed`	INTEGER NOT NULL,
+	`countdown_type`	INTEGER NOT NULL,
 	PRIMARY KEY(`id`)
 )
 ```
