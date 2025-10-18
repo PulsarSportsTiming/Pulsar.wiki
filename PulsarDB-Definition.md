@@ -309,29 +309,25 @@ CREATE TABLE "pairings_racers" (
 </details>
 
 <details>
-<summary><strong>Table: pairs</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: pairs</strong> — Contains all the race details for the current event</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| round | INTEGER | no | no | yes |  |  | references rounds(id) |
-| start_event | INTEGER | no | no | yes |  |  | references event_log(id) |
-| guard_en | INTEGER | no | no | no |  |  |  |
-| finish | INTEGER | no | no | yes |  |  | references finish_lines(id) |
-| start_mode | INTEGER | no | no | no |  |  |  |
-| stage_freeze | INTEGER | no | no | no |  |  |  |
-| ds_foul | INTEGER | no | no | no |  |  |  |
-| worst_foul | INTEGER | no | no | no |  |  |  |
-| as_settle | TEXT | yes | no | no |  |  |  |
-| as_timeout | INTEGER | yes | no | no |  |  |  |
+| id | INTEGER | no | yes | no |  | Unique Pair ID |  |
+| round | INTEGER | no | no | yes |  | Round ID | references rounds(id) |
+| start_event | INTEGER | no | no | yes |  | Sequence start event ID | references event_log(id) |
+| guard_en | INTEGER | no | no | no |  | Shows if the guard beam was enabled for that run | 0=Disabled <br>1=Enabled |
+| finish | INTEGER | no | no | yes |  | Finish line ID | references finish_lines(id) |
+| start_mode | INTEGER | no | no | no |  | Start mode | 0=Remote, console backup <br>1=Remote or console <br>2=Console only <br>3=Auto Start |
+| stage_freeze | INTEGER | no | no | no |  | Stage Freeze function enable (rollback prevention) | 0=Disabled <br>1=Enabled |
+| ds_foul | INTEGER | no | no | no |  | Deep Stage Foul enable | 0=Disabled <br>1=Enabled |
+| worst_foul | INTEGER | no | no | no |  | In eliminations, award the win to the least-worst foul instead of the second foul | 0=Disabled <br>1=Enabled |
+as_settle | TEXT | yes | no | no |  | Auto Start Settle Time. Time in seconds after staging for the staging to be recognised as valid | Text written as numeric (0.0) |
+| as_stagetostart | TEXT | yes | no | no |  | Auto Start Stage to Start. Time in seconds after valid staging has been established when the start sequence begins | Text written as numeric (0.0) |
+| as_variance | TEXT | yes | no | no |  | Auto Start Variance. Maximum random time in seconds to be added to the Stage to Start time | Text written as numeric (0.00) |
+| as_timeout | INTEGER | yes | no | no |  | Auto Start Timeout. Time in seconds after the first valid stage for the second competitor to fully stage | Whole seconds |
 
 **CREATE statement**
 ```sql
