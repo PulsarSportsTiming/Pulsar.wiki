@@ -33,7 +33,7 @@
 | as_variance | TEXT | yes | no | no |  | Auto Start Variance. Maximum random time in seconds to be added to the Stage to Start time | Text written as numeric (0.00) |
 | as_timeout | INTEGER | yes | no | no |  | Auto Start Timeout. Time in seconds after the first valid stage for the second competitor to fully stage | Whole seconds |
 | def_class | INTEGER | yes | no | yes |  | Default class designation to competitors without an assigned class | references classes(id) |
-| last_mode | INTEGER | yes | no | no |  | Last run mode | 0=Practice <br>1=Qualifying <br>2=Eliminations <br>Q+E Combo (winner of each race placed on the qualifying list) |
+| last_mode | INTEGER | yes | no | no |  | Last run mode | 0=Practice <br>1=Qualifying <br>2=Eliminations <br>3=Q+E Combo (winner of each race placed on the qualifying list) |
 | last_round | INTEGER | yes | no | no |  | Last round number |  |
 
 **Notes / Business rules**
@@ -61,6 +61,8 @@ CREATE TABLE "categories" (
 	"worst_foul"	INTEGER NOT NULL,
 	"foul_empty"	INTEGER NOT NULL,
 	"as_settle"	TEXT,
+	"as_stagetostart"	TEXT,
+	"as_variance"	TEXT,
 	"as_timeout"	INTEGER,
 	"def_class"	INTEGER,
 	"last_mode"	INTEGER,
