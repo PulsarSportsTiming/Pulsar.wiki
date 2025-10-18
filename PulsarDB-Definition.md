@@ -1,5 +1,5 @@
 <details>
-<summary><strong>Database Diagram</summary>
+<summary><strong>Database Diagram</strong></summary>
 ![main](https://github.com/user-attachments/assets/b5171f09-babf-4bfb-93dd-958d2abf032a)
 </details>
 
