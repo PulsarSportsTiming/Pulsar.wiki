@@ -24,15 +24,17 @@
 | start_mode | INTEGER | no | no | no |  | Method of starting runs | 0=Remote, console backup <br>1=Remote or console <br>2=Console only <br>3=Auto Start |
 | stage_freeze | INTEGER | no | no | no |  | Stage Freeze function enable (rollback prevention) | 0=Disabled <br>1=Enabled |
 | ds_foul | INTEGER | no | no | no |  | Deep Stage Foul enable | 0=Disabled <br>1=Enabled |
-| sb_elim_speed | INTEGER | no | no | no |  |  |  |
-| sb_units | INTEGER | yes | no | no |  |  |  |
-| worst_foul | INTEGER | no | no | no |  |  |  |
-| foul_empty | INTEGER | no | no | no |  |  |  |
-| as_settle | TEXT | yes | no | no |  |  |  |
-| as_timeout | INTEGER | yes | no | no |  |  |  |
-| def_class | INTEGER | yes | no | yes |  |  | references classes(id) |
-| last_mode | INTEGER | yes | no | no |  |  |  |
-| last_round | INTEGER | yes | no | no |  |  |  |
+| sb_elim_speed | INTEGER | no | no | no |  | Show speeds on the scoreboards during eliminations | 0=Disabled <br>1=Enabled |
+| sb_units | INTEGER | yes | no | no |  | Speed units to display on the scoreboards | 0=System default <br>1=Cycle between MPH and km/h |
+| worst_foul | INTEGER | no | no | no |  | In eliminations, award the win to the least-worst foul instead of the second foul | 0=Disabled <br>1=Enabled |
+| foul_empty | INTEGER | no | no | no |  | Display the red light in a lane if no vehicle has staged | 0=Disabled <br>1=Enabled |
+| as_settle | TEXT | yes | no | no |  | Auto Start Settle Time. Time in seconds after staging for the staging to be recognised as valid | Text written as numeric (0.0) |
+| as_stagetostart | TEXT | yes | no | no |  | Auto Start Stage to Start. Time in seconds after valid staging has been established when the start sequence begins | Text written as numeric (0.0) |
+| as_variance | TEXT | yes | no | no |  | Auto Start Variance. Maximum random time in seconds to be added to the Stage to Start time | Text written as numeric (0.00) |
+| as_timeout | INTEGER | yes | no | no |  | Auto Start Timeout. Time in seconds after the first valid stage for the second competitor to fully stage | Whole seconds |
+| def_class | INTEGER | yes | no | yes |  | Default class designation to competitors without an assigned class | references classes(id) |
+| last_mode | INTEGER | yes | no | no |  | Last run mode | 0=Practice <br>1=Qualifying <br>2=Eliminations <br>Q+E Combo (winner of each race placed on the qualifying list) |
+| last_round | INTEGER | yes | no | no |  | Last round number |  |
 
 **Notes / Business rules**
 - UNIQUE(name)
