@@ -1,7 +1,11 @@
 <details>
-<summary><strong>Database Diagram</strong></summary>
-![main](https://github.com/user-attachments/assets/b5171f09-babf-4bfb-93dd-958d2abf032a)
+  <summary><strong>Database Diagram</strong></summary>
+
+  <p>
+    <img src="https://raw.githubusercontent.com/OWNER/REPO/main/path/to/diagram.svg" alt="DB diagram" width="900" />
+  </p>
 </details>
+
 
 <details>
 <summary><strong>Table: categories</strong> — Contains all available race categories and their default behaviour</summary>
