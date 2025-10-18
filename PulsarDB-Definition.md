@@ -324,6 +324,7 @@ CREATE TABLE "pairings_racers" (
 | stage_freeze | INTEGER | no | no | no |  | Stage Freeze function enable (rollback prevention) | 0=Disabled <br>1=Enabled |
 | ds_foul | INTEGER | no | no | no |  | Deep Stage Foul enable | 0=Disabled <br>1=Enabled |
 | worst_foul | INTEGER | no | no | no |  | In eliminations, award the win to the least-worst foul instead of the second foul | 0=Disabled <br>1=Enabled |
+| tree_delay | TEXT | yes | no | no |  | The random start sequence delay if a Delay type tree was used | Text as numeric (0.000) |
 as_settle | TEXT | yes | no | no |  | Auto Start Settle Time. Time in seconds after staging for the staging to be recognised as valid | Text written as numeric (0.0) |
 | as_stagetostart | TEXT | yes | no | no |  | Auto Start Stage to Start. Time in seconds after valid staging has been established when the start sequence begins | Text written as numeric (0.0) |
 | as_variance | TEXT | yes | no | no |  | Auto Start Variance. Maximum random time in seconds to be added to the Stage to Start time | Text written as numeric (0.00) |
@@ -332,48 +333,45 @@ as_settle | TEXT | yes | no | no |  | Auto Start Settle Time. Time in seconds af
 **CREATE statement**
 ```sql
 CREATE TABLE "pairs" (
-	`id`	INTEGER NOT NULL,
-	`round`	INTEGER NOT NULL,
-	`start_event`	INTEGER NOT NULL,
-	`guard_en`	INTEGER NOT NULL,
-	`finish`	INTEGER NOT NULL,
-	`start_mode`	INTEGER NOT NULL,
-	`stage_freeze`	INTEGER NOT NULL,
-	`ds_foul`	INTEGER NOT NULL,
-	`worst_foul`	INTEGER NOT NULL,
-	`as_settle`	TEXT,
-	`as_timeout`	INTEGER,
-	FOREIGN KEY(`start_event`) REFERENCES `event_log`(`id`),
-	PRIMARY KEY(`id`),
-	FOREIGN KEY(`finish`) REFERENCES `finish_lines`(`id`),
-	FOREIGN KEY(`round`) REFERENCES `rounds`(`id`)
+	"id"	INTEGER NOT NULL,
+	"round"	INTEGER NOT NULL,
+	"start_event"	INTEGER NOT NULL,
+	"guard_en"	INTEGER NOT NULL,
+	"finish"	INTEGER NOT NULL,
+	"start_mode"	INTEGER NOT NULL,
+	"stage_freeze"	INTEGER NOT NULL,
+	"ds_foul"	INTEGER NOT NULL,
+	"worst_foul"	INTEGER NOT NULL,
+	"tree_delay"	TEXT,
+	"as_settle"	TEXT,
+	"as_stagetostart"	TEXT,
+	"as_variance"	TEXT,
+	"as_timeout"	INTEGER,
+	PRIMARY KEY("id"),
+	FOREIGN KEY("finish") REFERENCES "finish_lines"("id"),
+	FOREIGN KEY("round") REFERENCES "rounds"("id"),
+	FOREIGN KEY("start_event") REFERENCES "event_log"("id")
 )
 ```
 
 </details>
 
 <details>
-<summary><strong>Table: racers</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: racers</strong> — Contains all racers for the current event</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| category | INTEGER | no | no | yes |  |  | references categories(id) |
-| race_number | TEXT | no | no | no |  |  |  |
-| class | INTEGER | yes | no | yes |  |  | references classes(id) |
-| name | TEXT | yes | no | no |  |  |  |
-| model | TEXT | yes | no | no |  |  |  |
-| personal_index | TEXT | yes | no | no |  |  |  |
-| event_index | INTEGER | yes | no | no |  |  |  |
-| pref_tree | INTEGER | yes | no | yes |  |  | references tree_types(id) |
+| id | INTEGER | no | yes | no |  | Unique racer ID |  |
+| category | INTEGER | no | no | yes |  | Parent category | references categories(id) |
+| race_number | TEXT | no | no | no |  | Vehicle race number |  |
+| class | INTEGER | yes | no | yes |  | Vehicle class | references classes(id) |
+| name | TEXT | yes | no | no |  | Racer's name |  |
+| model | TEXT | yes | no | no |  | Vehicle model |  |
+| personal_index | TEXT | yes | no | no |  | Personal index for CIC purposes | Text as numeric (00.00) |
+| event_index | INTEGER | yes | no | no |  | Event index for CIC purposes | Text as numeric (00.00) |
+| pref_tree | INTEGER | yes | no | yes |  | Preferred start sequence type | references tree_types(id) |
 
 **CREATE statement**
 ```sql
@@ -397,22 +395,16 @@ CREATE TABLE "racers" (
 </details>
 
 <details>
-<summary><strong>Table: rounds</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: rounds</strong> — Lists all of the rounds containing runs</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| category | INTEGER | no | no | yes |  |  | references categories(id) |
-| mode | INTEGER | no | no | no |  |  |  |
-| number | INTEGER | yes | no | no |  |  |  |
+| id | INTEGER | no | yes | no |  | Unique round ID |  |
+| category | INTEGER | no | no | yes |  | Parent category ID | references categories(id) |
+| mode | INTEGER | no | no | no |  | Run mode | 0=Practice <br>1=Qualifying <br>2=Eliminations <br>3=Q+E Combo (winner of each race placed on the qualifying list) |
+| number | INTEGER | yes | no | no |  | Round number |  |
 
 **CREATE statement**
 ```sql
@@ -429,32 +421,23 @@ CREATE TABLE `rounds` (
 </details>
 
 <details>
-<summary><strong>Table: run_events</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: run_events</strong> — Associates system events with individual runs</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| run | INTEGER | no | no | yes |  |  | references runs(id) |
-| timing_point | INTEGER | no | no | yes |  |  | references timing_points(id) |
-| event | INTEGER | no | no | yes |  |  | references event_log(id) |
+| id | INTEGER | no | yes | no |  | Unique run event ID |  |
+| run | INTEGER | no | no | yes |  | Parent run ID | references runs(id) |
+| event | INTEGER | no | no | yes |  | Associated system event | references event_log(id) |
 
 **CREATE statement**
 ```sql
 CREATE TABLE `run_events` (
 	`id`	INTEGER NOT NULL,
 	`run`	INTEGER NOT NULL,
-	`timing_point`	INTEGER NOT NULL,
 	`event`	INTEGER NOT NULL,
 	FOREIGN KEY(`run`) REFERENCES `runs`(`id`),
-	FOREIGN KEY(`timing_point`) REFERENCES `timing_points`(`id`),
 	FOREIGN KEY(`event`) REFERENCES `event_log`(`id`),
 	PRIMARY KEY(`id`)
 )
@@ -463,108 +446,32 @@ CREATE TABLE `run_events` (
 </details>
 
 <details>
-<summary><strong>Table: run_queue</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: runs</strong> — Individual lane runs</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| queue_index | INTEGER | no | yes | no |  |  |  |
-| category | INTEGER | no | no | yes |  |  | references categories(id) |
-| mode | INTEGER | no | no | no |  |  |  |
-| round | INTEGER | yes | no | no |  |  |  |
-| finish | INTEGER | no | no | yes |  |  | references finish_lines(id) |
+| id | INTEGER | no | yes | no |  | Unique run ID |  |
+| pair | INTEGER | no | no | yes |  | Parent pair ID | references pairs(id) |
+| lane | INTEGER | no | no | no |  | Lane number | 0=Left <br>1=Right |
+| racer_id | TEXT | no | no | no |  | Racer ID number | references racers(id) |
+| handicap_index | INTEGER | yes | no | no |  | Individual un index/dial-in | Text as numeric (00.00) |
+| tree | INTEGER | no | no | yes |  | Individual tree sequence | references tree_types(id) |
 
 **CREATE statement**
 ```sql
-CREATE TABLE "run_queue" (
-	"queue_index"	INTEGER NOT NULL,
-	"category"	INTEGER NOT NULL,
-	"mode"	INTEGER NOT NULL,
-	"round"	INTEGER,
-	"finish"	INTEGER NOT NULL,
-	PRIMARY KEY("queue_index"),
-	FOREIGN KEY("category") REFERENCES "categories"("id"),
-	FOREIGN KEY("finish") REFERENCES "finish_lines"("id")
-)
-```
-
-</details>
-
-<details>
-<summary><strong>Table: run_queue_racers</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
-
-**Columns**
-
-| Column | Type | Nullable | PK | FK | Default | Description | Values |
-|---|---|:---:|:---:|:---:|---|---|---|
-| queue_index | INTEGER | no | yes* | no |  |  | part of composite PK |
-| lane | INTEGER | no | yes* | no |  |  | part of composite PK |
-| race_number | TEXT | yes | no | no |  |  |  |
-| handicap_index | TEXT | yes | no | no |  |  |  |
-| tree | INTEGER | no | no | no |  |  |  |
-
-**Notes / Business rules**
-- PRIMARY KEY(queue_index, lane)
-
-**CREATE statement**
-```sql
-CREATE TABLE "run_queue_racers" (
-	"queue_index"	INTEGER NOT NULL,
+CREATE TABLE "runs" (
+	"id"	INTEGER NOT NULL,
+	"pair"	INTEGER NOT NULL,
 	"lane"	INTEGER NOT NULL,
-	"race_number"	TEXT,
-	"handicap_index"	TEXT,
+	"racer_id"	INTEGER,
+	"handicap_index"	INTEGER,
 	"tree"	INTEGER NOT NULL,
-	PRIMARY KEY("queue_index","lane")
-)
-```
-
-</details>
-
-<details>
-<summary><strong>Table: runs</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
-
-**Columns**
-
-| Column | Type | Nullable | PK | FK | Default | Description | Values |
-|---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| pair | INTEGER | no | no | yes |  |  | references pairs(id) |
-| lane | INTEGER | no | no | no |  |  |  |
-| race_number | INTEGER | yes | no | no |  |  |  |
-| handicap_index | INTEGER | yes | no | no |  |  |  |
-| tree | INTEGER | no | no | yes |  |  | references tree_types(id) |
-
-**CREATE statement**
-```sql
-CREATE TABLE `runs` (
-	`id`	INTEGER NOT NULL,
-	`pair`	INTEGER NOT NULL,
-	`lane`	INTEGER NOT NULL,
-	`race_number`	INTEGER,
-	`handicap_index`	INTEGER,
-	`tree`	INTEGER NOT NULL,
-	FOREIGN KEY(`pair`) REFERENCES `pairs`(`id`),
-	FOREIGN KEY(`tree`) REFERENCES `tree_types`(`id`),
-	PRIMARY KEY(`id`)
+	PRIMARY KEY("id"),
+	FOREIGN KEY("pair") REFERENCES "pairs"("id"),
+	FOREIGN KEY("racer_id") REFERENCES "",
+	FOREIGN KEY("tree") REFERENCES "tree_types"("id")
 )
 ```
 
