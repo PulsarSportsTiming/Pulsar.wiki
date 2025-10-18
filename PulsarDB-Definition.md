@@ -223,25 +223,18 @@ CREATE TABLE "finish_lines" (
 </details>
 
 <details>
-<summary><strong>Table: io</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: io</strong> — List of all physical and virtual system inputs and outputs</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| device_id | INTEGER | no | no | yes |  |  | references devices(id) |
-| direction | INTEGER | no | no | no |  |  |  |
-| virtual | INTEGER | no | no | no |  |  |  |
-| timing_point | INTEGER | yes | no | yes |  |  | references timing_points(id) |
-| lane | INTEGER | yes | no | no |  |  |  |
-| state | INTEGER | no | no | no |  |  |  |
+| id | INTEGER | no | yes | no |  | Unique IO ID |  |
+| device_id | INTEGER | no | no | yes |  | Parent device | references devices(id) |
+| direction | INTEGER | no | no | no |  | Rising/Falling (Active High/Low) | 0=Falling <br>1=Rising |
+| virtual | INTEGER | no | no | no |  | Enabled if the IO is virtual | 0=Disabled <br>1=Enabled |
+| timing_point | INTEGER | yes | no | yes |  | Associated timing point | references timing_points(id) |
+| lane | INTEGER | yes | no | no |  | ID of the associated lane | 0=Left <br>1=Right |
 
 **CREATE statement**
 ```sql
@@ -252,7 +245,6 @@ CREATE TABLE "io" (
 	`virtual`	INTEGER NOT NULL,
 	`timing_point`	INTEGER,
 	`lane`	INTEGER,
-	`state`	INTEGER NOT NULL,
 	FOREIGN KEY(`device_id`) REFERENCES `devices`(`id`),
 	PRIMARY KEY(`id`),
 	FOREIGN KEY(`timing_point`) REFERENCES `timing_points`(`id`)
@@ -262,23 +254,17 @@ CREATE TABLE "io" (
 </details>
 
 <details>
-<summary><strong>Table: pairings</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: pairings</strong> — Lists pre-determined pairings for qualifying and eliminations</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| category | INTEGER | no | no | yes |  |  | references categories(id) |
-| order | INTEGER | no | no | no |  |  |  |
-| mode | INTEGER | no | no | no |  |  |  |
-| round | INTEGER | no | no | no |  |  |  |
+| id | INTEGER | no | yes | no |  | Unique pairing ID |  |
+| category | INTEGER | no | no | yes |  | Parent category ID number | references categories(id) |
+| order | INTEGER | no | no | no |  | Expected place in the order of pairs (e.g. last pair in qualifying) |  |
+| mode | INTEGER | no | no | no |  | Run mode | 1=Qualifying <br>2=Eliminations <br>3=Q+E Combo (winner of each race placed on the qualifying list) <br>_Note: Practice is technically possible but will not be implemented at this stage_ |
+| round | INTEGER | no | no | no |  | Round number |  |
 
 **CREATE statement**
 ```sql
@@ -296,32 +282,27 @@ CREATE TABLE "pairings" (
 </details>
 
 <details>
-<summary><strong>Table: pairings_racers</strong> — (add a short one-line description)</summary>
-
-**Metadata**
-- Owner:
-- Sensitivity:
-- Source:
-- Last updated: 2025-10-18
+<summary><strong>Table: pairings_racers</strong> — Individual pairings competitors</summary>
 
 **Columns**
 
 | Column | Type | Nullable | PK | FK | Default | Description | Values |
 |---|---|:---:|:---:|:---:|---|---|---|
-| id | INTEGER | no | yes | no |  |  |  |
-| pairing | INTEGER | no | no | yes |  |  | references pairings(id) |
-| lane | INTEGER | yes | no | no |  |  |  |
-| race_number | TEXT | no | no | no |  |  |  |
+| id | INTEGER | no | yes | no |  | Unique pairing racer ID |  |
+| pairing | INTEGER | no | no | yes |  | Pairing ID | references pairings(id) |
+| lane | INTEGER | yes | no | no |  | Lane number | 0=Left <br>1=Right |
+| racer_id | TEXT | no | no | no |  | Racer ID number | references racers(id) |
 
 **CREATE statement**
 ```sql
 CREATE TABLE "pairings_racers" (
-	`id`	INTEGER NOT NULL,
-	`pairing`	INTEGER NOT NULL,
-	`lane`	INTEGER,
-	`race_number`	TEXT NOT NULL,
-	FOREIGN KEY(`pairing`) REFERENCES `pairings`(`id`),
-	PRIMARY KEY(`id`)
+	"id"	INTEGER NOT NULL,
+	"pairing"	INTEGER NOT NULL,
+	"lane"	INTEGER,
+	"racer_id"	INTEGER NOT NULL,
+	PRIMARY KEY("id"),
+	FOREIGN KEY("pairing") REFERENCES "racers"("id"),
+	FOREIGN KEY("racer_id") REFERENCES ""
 )
 ```
 
