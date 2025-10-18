@@ -1,4 +1,9 @@
 <details>
+<summary><strong>Database Diagram</summary>
+![main](https://github.com/user-attachments/assets/b5171f09-babf-4bfb-93dd-958d2abf032a)
+</details>
+
+<details>
 <summary><strong>Table: categories</strong> — Contains all available race categories and their default behaviour</summary>
 
 **Columns**
