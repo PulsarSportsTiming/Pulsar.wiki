@@ -38,8 +38,11 @@
 | def_class | INTEGER | yes | no | yes |  | Default class designation to competitors without an assigned class | references classes(id) |
 | last_mode | INTEGER | yes | no | no |  | Last run mode | 0=Practice <br>1=Qualifying <br>2=Eliminations <br>3=Q+E Combo (winner of each race placed on the qualifying list) |
 | last_round | INTEGER | yes | no | no |  | Last round number |  |
-| delay_min | INTEGER | yes | no | no |  | Minimum delay time in milliseconds for a Delay tree |
-| delay_max | INTEGER | yes | no | no |  | Maximum delay time in milliseconds for a Delay tree |
+| delay_min | INTEGER | yes | no | no |  | Minimum delay time in milliseconds for a Delay tree |  |
+| delay_max | INTEGER | yes | no | no |  | Maximum delay time in milliseconds for a Delay tree |  |
+| fixed_tree | INTEGER | no | no | no |  | Lock the tree type from being changed in the operator console | 0=Disabled <br>1=Enabled |
+| fixed_track | INTEGER | no | no | no |  | Lock the track length from being changed in the operator console | 0=Disabled <br>1=Enabled |
+| sb_timeout | INTEGER | no | no | no |  | Time in seconds after the run completes before clearing the scoreboards | Null or 0=No timeout |
 
 **Notes / Business rules**
 - UNIQUE(name)
